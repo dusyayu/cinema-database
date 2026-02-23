@@ -1,0 +1,64 @@
+# Задача а: Получить список покупок билетов с информацией о клиентах и фильмах.
+select
+	c.fio as имя_клиента, 
+	f.name as название_фильма,
+	t.purchase_datetime as дата_покупки
+from
+	customers c, tickets t, sessions s, films f
+where
+	c.id = t.customer_id and t.session_id = s.id and s.film_id = f.id
+order by c.fio;
+
+
+''' Задача б: Получить список покупок билетов с информацией о клиентах и фильмах, но с INNER join'''
+select
+	c.fio as имя_клиента,
+	f.name as название_фильма,
+	t.purchase_datetime as дата_покупки
+from customers c
+inner join tickets t on c.id = t.customer_id
+inner join sessions s on t.session_id = s.id
+inner join films f on s.film_id = f.id
+order by c.fio;
+
+# Задача в: Классифицировать клиентов по возрастным группам
+select
+	fio, birth_date, case
+when extract(year from age(birth_date)) < 18 then 'Ребенок'
+when extract(year from age(birth_date)) between 18 and 30 then 'Молодой'
+when extract(year from age(birth_date)) between 31 and 50 then 'Взрослый' else 'Пожилой'
+end as возрастная_категория
+from customers
+order by fio;
+
+
+# Задача г: Найти жанры, в которых больше 5 фильмов
+select
+	g.genre_name as жанр,
+	count(f.id) as количество_фильмов
+from genres g
+join films f on g.id = f.genre_id
+group by g.id, g.genre_name
+having count(f.id) > 5
+order by количество_фильмов desc;
+
+
+# Задача д: Найти всех клиентов и их билеты (даже если билетов нет)
+select
+	c.fio as клиент,
+	c.phone as телефон,
+count(t.id) as количество_билетов
+from customers c
+left join tickets t on c.id = t.customer_id
+group by c.id, c.fio, c.phone
+order by количество_билетов desc;
+
+
+	
+# Задача е: Найти самый дорогой билет
+select
+	fio as клиент,
+	price_paid as цена
+from customers c
+join tickets t on c.id = t.customer_id
+where price_paid = (select max(price_paid) from tickets);
